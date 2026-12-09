@@ -81,3 +81,56 @@ footer{padding:1.25rem 0 2rem;color:var(--muted);background:var(--nav);border-to
 /* To try another palette, change the values in :root.
    Elegant: --bg:#1C1C1C; --bg2:#242424; --solid:#2B2B2B; --line:#3D3A36; --text:#D4C5B0; --muted:#A89B88; --accent:#BFA181; --on-accent:#1C1C1C
    (the glow colors in rgba(34,211,238,...) above would also need changing) */
+
+/* ===== Flashcard layout: one full-screen card per section ===== */
+html{scroll-snap-type:y proximity;scroll-padding-top:3.4rem}
+@media (hover:hover) and (pointer:fine){html{scroll-snap-type:y mandatory}}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 0%,rgba(34,211,238,.12),transparent 45%),radial-gradient(circle at 90% 100%,rgba(56,100,255,.14),transparent 50%),var(--bg)}
+.slide{background:none;border-top:0;min-height:calc(100vh - 3.4rem);min-height:calc(100dvh - 3.4rem);display:flex;align-items:center;justify-content:center;padding:1.25rem 1.6rem 1.25rem 1rem;scroll-snap-align:start}
+.slide>.wrap{width:100%;max-width:62rem;background:rgba(19,29,53,.55);border:1px solid var(--line);border-radius:1.6rem;padding:2.2rem;box-shadow:0 24px 60px rgba(0,0,0,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hero.slide{padding-bottom:3.6rem}
+.js .slide>.wrap{opacity:.3;transform:scale(.95);transition:opacity .5s ease,transform .5s ease}
+.js .slide.active>.wrap{opacity:1;transform:none}
+footer{scroll-snap-align:end}
+.hint{position:absolute;left:50%;bottom:.9rem;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--muted);font-size:.82rem;z-index:2}
+.hint i{font-style:normal;font-size:1.25rem;color:var(--accent);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.h-m{display:none}
+@media (hover:none){.h-d{display:none}.h-m{display:inline}}
+.dots{position:fixed;right:.5rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;z-index:12}
+.dots a{display:block;padding:.4rem;position:relative}
+.dots a::before{content:"";display:block;width:.55rem;height:.55rem;border-radius:50%;background:transparent;border:1px solid var(--muted);transition:transform .2s,background .2s,border-color .2s}
+.dots a.active::before{background:var(--accent);border-color:var(--accent);transform:scale(1.5)}
+.dots a span{position:absolute;right:1.6rem;top:50%;transform:translateY(-50%);background:var(--nav);border:1px solid var(--line);padding:.1rem .65rem;border-radius:999px;font-size:.8rem;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s}
+.dots a:hover span,.dots a:focus-visible span{opacity:1}
+.swipe-hint{display:none;color:var(--muted);font-size:.85rem;margin:-.8rem 0 1rem}
+@media (max-width:700px){
+ .topbar b{font-size:1.1rem}
+ .slide{padding:.7rem 1.35rem .7rem .7rem}
+ .slide>.wrap{padding:1.15rem;border-radius:1.2rem;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(19,29,53,.78)}
+ .hero.slide{padding-bottom:3.4rem}
+ .hero h1{font-size:clamp(2.1rem,10vw,3rem)}
+ .role{font-size:1.1rem}
+ .photo{max-width:8rem}
+ .card,.panel,.job,.stats li{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--solid)}
+ .stats{grid-template-columns:1fr 1fr;gap:.7rem}.stats b{font-size:1.9rem}
+ .cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.9rem;margin:0 -1.15rem;padding:0 1.15rem .8rem;-webkit-overflow-scrolling:touch}
+ .card{flex:0 0 82%;scroll-snap-align:center}
+ .swipe-hint{display:block}
+ section h2{font-size:1.7rem}
+ .job{padding:1.1rem}
+ .dots{right:.1rem}.dots a{padding:.35rem .3rem}
+}
+@media (prefers-reduced-motion:reduce){.js .slide>.wrap{opacity:1;transform:none}}
+.photo{height:auto}
+@media (max-width:700px){.hero .wrap{gap:1rem}.hero .lede{margin:.8rem 0}.hero .status{font-size:.88rem;margin-top:.9rem}.rotator{margin-bottom:1rem}}
+@media (max-width:700px){
+ .photo{max-width:6.5rem}
+ .hero h1{font-size:clamp(1.9rem,9vw,2.6rem)}
+ .hero .nick{margin-top:.25rem;font-size:.95rem}
+ .hero .role{margin-top:.7rem;font-size:1rem}
+ .hero .lede{font-size:.97rem;line-height:1.5}
+ .rotator{font-size:1rem}
+ .hero .actions{flex-wrap:nowrap;gap:.5rem}
+ .hero .btn{padding:.65rem .9rem;font-size:.92rem;white-space:nowrap}
+}
