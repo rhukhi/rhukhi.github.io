@@ -15,8 +15,9 @@ const cio=new IntersectionObserver(es=>es.forEach(e=>{
 $('[data-count]').forEach(el=>cio.observe(el));
 const rot=document.querySelector('[data-words]');
 if(rot){const words=rot.dataset.words.split('|');
- if(reduce){rot.textContent=words[0]}else{
-  let w=0,c=0,del=false;
+ let w=0,c=0,del=false;
+ if(reduce){rot.textContent=words[0];setInterval(()=>{w=(w+1)%words.length;rot.textContent=words[w]},2400)}
+ else{
   const step=()=>{const word=words[w];rot.textContent=word.slice(0,c);
    if(!del&&c===word.length){del=true;setTimeout(step,1500);return}
    if(del&&c===0){del=false;w=(w+1)%words.length}
@@ -31,4 +32,32 @@ const links=$('.topbar a[href^="#"]');
 const sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
 $('main section[id]').forEach(s=>sio.observe(s));
 if(!reduce)$('.card,.panel,.job,.stats li').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+
+// flashcard slides: active state, side dots, keyboard
+const slides=$('.slide');
+const dots=document.createElement('nav');dots.className='dots';dots.setAttribute('aria-label','Sections');
+slides.forEach(sl=>{const a=document.createElement('a');a.href='#'+sl.id;a.setAttribute('aria-label',sl.dataset.title);a.innerHTML='<span>'+sl.dataset.title+'</span>';dots.appendChild(a)});
+document.body.appendChild(dots);
+const dl=$('a',dots);
+const aio=new IntersectionObserver(es=>es.forEach(e=>{
+ e.target.classList.toggle('active',e.isIntersecting);
+ if(e.isIntersecting){const i=slides.indexOf(e.target);dl.forEach((a,k)=>a.classList.toggle('active',i===k))}
+}),{rootMargin:'-40% 0px -40% 0px'});
+slides.forEach(sl=>aio.observe(sl));
+const NAV=56;
+const cur=()=>{const mid=innerHeight/2;let best=0,bd=1e9;slides.forEach((sl,i)=>{const r=sl.getBoundingClientRect();const d=(r.top<=mid&&r.bottom>=mid)?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid));if(d<bd){bd=d;best=i}});return best};
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})};
+addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ const t=e.target;
+ if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+ if(e.key===' '&&t&&t.closest&&t.closest('a,button'))return;
+ if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:slides.length-1);return}
+ const down=e.key==='ArrowDown'||e.key==='PageDown'||e.key===' ',up=e.key==='ArrowUp'||e.key==='PageUp';
+ if(!down&&!up)return;
+ const i=cur(),r=slides[i].getBoundingClientRect();
+ if(down&&(r.bottom>innerHeight+4||i===slides.length-1))return;
+ if(up&&(r.top<NAV-4||i===0))return;
+ e.preventDefault();go(i+(down?1:-1));
+});
 })();
