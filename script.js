@@ -16,13 +16,12 @@ $('[data-count]').forEach(el=>cio.observe(el));
 const rot=document.querySelector('[data-words]');
 if(rot){const words=rot.dataset.words.split('|');
  let w=0,c=0,del=false;
- if(reduce){rot.textContent=words[0];setInterval(()=>{w=(w+1)%words.length;rot.textContent=words[w]},2400)}
- else{
-  const step=()=>{const word=words[w];rot.textContent=word.slice(0,c);
-   if(!del&&c===word.length){del=true;setTimeout(step,1500);return}
-   if(del&&c===0){del=false;w=(w+1)%words.length}
-   c+=del?-1:1;setTimeout(step,del?35:70)};
-  step()}}
+ /* Typing runs even when the device asks for reduced motion: it only changes text and nothing moves. */
+ const step=()=>{const word=words[w];rot.textContent=word.slice(0,c);
+  if(!del&&c===word.length){del=true;setTimeout(step,1500);return}
+  if(del&&c===0){del=false;w=(w+1)%words.length}
+  c+=del?-1:1;setTimeout(step,del?35:70)};
+ step()}
 const bar=document.getElementById('progress'),top=document.getElementById('top');
 const onScroll=()=>{const h=document.documentElement;const max=h.scrollHeight-h.clientHeight||1;
  bar.style.transform='scaleX('+(h.scrollTop/max)+')';top.classList.toggle('show',h.scrollTop>600)};
